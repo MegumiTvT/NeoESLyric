@@ -1,0 +1,34 @@
+{
+  "scope": "synthetic silent audio with encrypted local sidecars; no network data",
+  "krc": {
+    "audio": "stage2c-krc.wav",
+    "sidecar": "stage2c-krc.krc",
+    "expectedLines": [
+      "君へ",
+      "会いたい",
+      "光"
+    ],
+    "expectedTranslations": [
+      "致你",
+      "想见你",
+      "光"
+    ],
+    "expectedSourceRomaji": [
+      "kimi e",
+      "aitai",
+      "hikari"
+    ],
+    "startMs": [
+      1000,
+      4000,
+      7500
+    ]
+  },
+  "qrc": {
+    "audio": "stage2c-qrc.wav",
+    "sidecar": "stage2c-qrc.qrc",
+    "encryptedXml": false,
+    "expectedText": "君へ",
+    "startMs": 1000
+  }
+}

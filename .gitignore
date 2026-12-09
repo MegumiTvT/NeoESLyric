@@ -1,0 +1,12 @@
+build/
+dist/
+evidence/
+.project-memory/
+web/node_modules/
+web/dist/
+web/public/dict/
+web/public/kuromoji.js
+tests/ui/.edge-*/
+*.log
+*.user
+*.suo

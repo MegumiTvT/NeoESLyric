@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "purpose": "NeoESLyric Stage1B isolated synthetic fixtures",
+  "fixtures": [
+    {
+      "name": "colour",
+      "path": "D:\\AiWorkSpace\\CodexWorkspace\\prod\\NeoESLyric\\tests\\fixtures\\stage1b\\colour.wav",
+      "title": "NeoESLyric Stage1B colour",
+      "dominantColor": "#295F77",
+      "seconds": 90,
+      "format": "line_synced",
+      "synthetic": true,
+      "embeddedArtwork": "ID3v2.3 APIC PNG 512x512"
+    },
+    {
+      "name": "white",
+      "path": "D:\\AiWorkSpace\\CodexWorkspace\\prod\\NeoESLyric\\tests\\fixtures\\stage1b\\white.wav",
+      "title": "NeoESLyric Stage1B white",
+      "dominantColor": "#FFFFFF",
+      "seconds": 90,
+      "format": "line_synced",
+      "synthetic": true,
+      "embeddedArtwork": "ID3v2.3 APIC PNG 512x512"
+    },
+    {
+      "name": "yellow",
+      "path": "D:\\AiWorkSpace\\CodexWorkspace\\prod\\NeoESLyric\\tests\\fixtures\\stage1b\\yellow.wav",
+      "title": "NeoESLyric Stage1B yellow",
+      "dominantColor": "#FFFF66",
+      "seconds": 90,
+      "format": "line_synced",
+      "synthetic": true,
+      "embeddedArtwork": "ID3v2.3 APIC PNG 512x512"
+    },
+    {
+      "name": "pink",
+      "path": "D:\\AiWorkSpace\\CodexWorkspace\\prod\\NeoESLyric\\tests\\fixtures\\stage1b\\pink.wav",
+      "title": "NeoESLyric Stage1B pink",
+      "dominantColor": "#FFD9E8",
+      "seconds": 90,
+      "format": "line_synced",
+      "synthetic": true,
+      "embeddedArtwork": "ID3v2.3 APIC PNG 512x512"
+    }
+  ]
+}

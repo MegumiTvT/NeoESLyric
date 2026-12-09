@@ -1,0 +1,26 @@
+{
+  "name": "neo-eslyric-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "prepare:dict": "node scripts/prepare-dict.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "npm run prepare:dict && tsc --noEmit && vite build",
+    "test": "tsx --test ../tests/engine/*.test.ts ../tests/ui/*.test.ts",
+    "test:browser": "node scripts/test-browser.mjs",
+    "test:polish3a": "node scripts/test-polish3a-browser.mjs",
+    "test:polish3b2": "node scripts/test-polish3b2-browser.mjs",
+    "test:stage2d1": "node scripts/test-stage2d1-browser.mjs"
+  },
+  "dependencies": {
+    "kuromoji": "0.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "playwright-core": "1.56.1",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  }
+}

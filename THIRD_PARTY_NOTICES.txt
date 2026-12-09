@@ -1,0 +1,49 @@
+NeoESLyric 第一阶段第三方组件声明
+================================
+
+下列组件用于构建或运行 NeoESLyric。本文件为依赖清单，完整许可和版权声明以随附的原文文件为准。未经改写的依赖源码保留原有声明。
+
+1. foobar2000 2.x SDK（本地快照 sdk-2026-10-01）
+   Copyright (c), Peter Pawlowski. All rights reserved.
+   用于组件注册、Default UI 与播放服务接口。
+   许可：licenses/foobar2000-SDK-license.txt
+   PFC 与 libPPUI 的独立声明：licenses/pfc-license.txt、licenses/libPPUI-license.txt。
+   原版 foobar2000 播放器仅用于项目独立便携验收，不包含在 NeoESLyric 组件包中。
+
+2. Microsoft.Web.WebView2 SDK 1.0.4370.26
+   Copyright (C) Microsoft Corporation. All rights reserved.
+   使用 SDK 头文件及 WebView2LoaderStatic.lib；运行时由用户环境提供。
+   NuGet 原包许可与第三方声明：licenses/WebView2-LICENSE.txt、licenses/WebView2-NOTICE.txt。
+
+3. JSON for Modern C++ / nlohmann/json 3.12.0
+   SPDX-FileCopyrightText: 2013 - 2025 Niels Lohmann <https://nlohmann.me>
+   合并头中还保留以下代码贡献者声明：
+   2008 - 2009 Björn Hoehrmann <bjoern@hoehrmann.de>
+   2009 Florian Loitsch <https://florian.loitsch.com/>
+   2016 - 2021 Evan Nemerson <evan@nemerson.com>
+   2018 The Abseil Authors
+   SPDX-License-Identifier: MIT
+   完整 MIT 许可：licenses/nlohmann-json-3.12.0-LICENSE.MIT。
+
+4. miniz（本项目使用 inflate 解压代码）
+   Copyright 2013-2014 RAD Game Tools and Valve Software
+   Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+   MIT 许可原文：licenses/miniz-LICENSE.txt。
+
+5. crypto-algorithms / DES
+   Brad Conte 编写，用于 QQ QRC 兼容解码。
+   上游声明代码为 public domain，并请求自愿署名；不提供质量或安全保证。
+   原始 README 及免责声明：licenses/crypto-algorithms-README.md。
+   native/src/providers_des.c / providers_des.h 保留源文件原始作者注释。
+
+6. kuromoji.js 0.1.2
+   Apache License, Version 2.0。
+   实际随前端一起分发的实现、离线 IPADic 词典分别保留实现许可及词典声明：
+   licenses/kuromoji-LICENSE.txt、licenses/kuromoji-IPADic-NOTICE.md。
+   同一声明也位于 web/kuromoji-LICENSE.txt 与 web/kuromoji-IPADic-NOTICE.md（组件包中的 web 资源目录）。
+   词典基于 mecab-ipadic-2.7.0-20070801，Copyright 2000, 2001, 2002, 2003 Nara Institute of Science and Technology，含 ICOT Free Software 条款；完整原文见上述 NOTICE。
+
+7. 开发与测试依赖
+   TypeScript、Vite、tsx、Playwright Core 及各自依赖仅用于本机构建／测试，具体锁定版本见 web/package-lock.json，其原始许可保留在 web/node_modules 对应包中。开发服务器与 Playwright 不随组件运行。Microsoft Edge、Visual Studio、Windows SDK 和 WebView2 Runtime 为现有外部工具／运行环境，未作为本组件捆绑安装。
+
+在线音源返回的歌词、翻译和源罗马音版权属于相应权利人。组件包不预装商业歌曲歌词；自动化测试使用明确记录的合成夹具与运行时测试数据。
