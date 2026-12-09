@@ -43,16 +43,36 @@ export class LyricRenderer {
   private lastFrame = 0;
   private unsynced = false;
   private layoutDirty = true;
+  private desktopFitDirty = true;
   private anchorRatio = .43;
   scrollEffect: 'cubic' | 'spring' = 'cubic';
   private desktop = false;
   setDesktop(value: boolean): void {
     if (this.desktop === value) return;
-    this.desktop = value; this.activeIndex = -2; this.layoutDirty = true; this.viewport.scrollTop = 0;
+    this.desktop = value; this.activeIndex = -2; this.layoutDirty = true; this.desktopFitDirty = true; this.viewport.scrollTop = 0;
+    if (!value) this.content.style.removeProperty('--desktop-fit-scale');
+  }
+  private fitDesktopLine(): void {
+    if (!this.desktop) return;
+    this.desktopFitDirty = false;
+    const available = this.viewport.clientHeight - 4;
+    if (available <= 0) return;
+    let scale = 1;
+    this.content.style.setProperty('--desktop-fit-scale', '1');
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const needed = this.content.scrollHeight;
+      if (needed <= available || scale <= 0.45) break;
+      const ratio = available / needed;
+      const next = Math.max(0.45, Math.min(scale * 0.96, scale * ratio * 0.96));
+      if (Math.abs(next - scale) < 0.01) break;
+      scale = next;
+      this.content.style.setProperty('--desktop-fit-scale', scale.toFixed(3));
+    }
   }
   constructor(private viewport: HTMLElement, private content: HTMLElement, onSeek: (position: number) => void) {
-    const observer = new ResizeObserver(() => { this.layoutDirty = true; });
-    observer.observe(viewport); observer.observe(content);
+    const viewportObserver = new ResizeObserver(() => { this.layoutDirty = true; this.desktopFitDirty = true; });
+    const contentObserver = new ResizeObserver(() => { this.layoutDirty = true; });
+    viewportObserver.observe(viewport); contentObserver.observe(content);
     viewport.addEventListener('wheel', () => { this.followUntil = performance.now() + 4500; }, { passive: true });
     viewport.addEventListener('pointerdown', event => { if (event.button === 0) this.followUntil = performance.now() + 4500; });
     viewport.addEventListener('scroll', () => { if (performance.now() < this.followUntil) this.currentY = viewport.scrollTop; }, { passive: true });
@@ -62,7 +82,7 @@ export class LyricRenderer {
     });
   }
   setLines(lines: RenderLine[], unsynced = false, positionMs = 0): void {
-    this.unsynced = unsynced; this.activeIndex = -2; this.followUntil = 0; this.currentY = 0; this.targetY = 0; this.velocity = 0; this.layoutDirty = true;
+    this.unsynced = unsynced; this.activeIndex = -2; this.followUntil = 0; this.currentY = 0; this.targetY = 0; this.velocity = 0; this.layoutDirty = true; this.desktopFitDirty = true;
     this.viewport.scrollTop = 0; this.content.replaceChildren();
     this.rows = lines.map(line => {
       const element = document.createElement('section'); element.className = 'lyric-line';
@@ -114,6 +134,7 @@ export class LyricRenderer {
     const next = Math.max(.2, Math.min(.7, ratio));
     if (Math.abs(next - this.anchorRatio) > .0001) { this.anchorRatio = next; this.layoutDirty = true; }
   }
+  invalidateDesktopFit(): void { if (this.desktop) this.desktopFitDirty = true; }
   resumeFollow(): void { this.followUntil = 0; this.activeIndex = -1; }
   frame(position: number, now: number): number {
     let active = -1;
@@ -142,7 +163,9 @@ export class LyricRenderer {
     if (changed) {
       this.rows.forEach((row, i) => { row.element.classList.toggle('active', i === active); row.element.classList.toggle('played', !this.unsynced && row.line.endMs <= position); });
       this.activeIndex = active;
+      if (this.desktop) this.desktopFitDirty = true;
     }
+    if (this.desktop && this.desktopFitDirty) this.fitDesktopLine();
     // Completed/future rows change only at a line boundary or seek. Only active clusters need per-frame DOM writes.
     const progressRows = changed ? this.rows : active >= 0 ? [this.rows[active]] : [];
     for (const { clusters, line } of progressRows) for (const { node, data } of clusters) {

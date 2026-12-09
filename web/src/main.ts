@@ -128,7 +128,7 @@ function applySettings(): void {
   app.classList.toggle('word-lift-off', !wordLiftVisible(settings.wordLift, matchMedia('(prefers-reduced-motion: reduce)').matches));
   applyViewMode();
   updateSpectrumVisibility();
-  renderer.scrollEffect = settings.scrollEffect; updateTheme(); showEmpty();
+  renderer.scrollEffect = settings.scrollEffect; renderer.invalidateDesktopFit(); updateTheme(); showEmpty();
 }
 function applyViewMode(): void {
   const mode = getViewMode(), fullscreen = mode === 'fullscreen', overlay = mode === 'desktop' || mode === 'floating', settingsWindow = mode === 'settings';
