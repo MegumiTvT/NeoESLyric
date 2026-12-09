@@ -70,6 +70,7 @@ function prewarmReading(reason: string): void {
   });
 }
 const renderer = new LyricRenderer($('#viewport'), $('#lyrics'), positionMs => send('seek', { positionMs, trackId: track.trackId }));
+document.fonts?.ready.then(() => renderer.invalidateDesktopFit());
 const controls = new PlaybackControls($('#playback-controls'), send, () => track.trackId);
 const overlays = new OverlayControls(app, send, () => {
   const modes = ['romaji_all', 'furigana_kanji', 'off'] as const;

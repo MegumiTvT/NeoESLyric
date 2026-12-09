@@ -55,16 +55,25 @@ export class LyricRenderer {
   private fitDesktopLine(): void {
     if (!this.desktop) return;
     this.desktopFitDirty = false;
-    const available = this.viewport.clientHeight - 4;
-    if (available <= 0) return;
+    const viewportHeight = this.viewport.clientHeight;
+    if (viewportHeight <= 0) return;
+    const activeRow = this.activeIndex >= 0 ? this.rows[this.activeIndex]?.element : undefined;
+    if (!activeRow) {
+      this.content.style.setProperty('--desktop-fit-scale', '1');
+      return;
+    }
+    // Keep extra vertical headroom for ruby ascenders, word-lift (-3px), and drop-shadow.
+    const available = Math.max(24, viewportHeight - 16);
+    const measureNeeded = () => Math.max(this.content.scrollHeight, Math.ceil(activeRow.getBoundingClientRect().height) + 24);
+    const minScale = 0.28;
     let scale = 1;
     this.content.style.setProperty('--desktop-fit-scale', '1');
-    for (let attempt = 0; attempt < 4; attempt++) {
-      const needed = this.content.scrollHeight;
-      if (needed <= available || scale <= 0.45) break;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const needed = measureNeeded();
+      if (needed <= available || scale <= minScale) break;
       const ratio = available / needed;
-      const next = Math.max(0.45, Math.min(scale * 0.96, scale * ratio * 0.96));
-      if (Math.abs(next - scale) < 0.01) break;
+      const next = Math.max(minScale, Math.min(scale * 0.94, scale * ratio * 0.94));
+      if (Math.abs(next - scale) < 0.005) break;
       scale = next;
       this.content.style.setProperty('--desktop-fit-scale', scale.toFixed(3));
     }

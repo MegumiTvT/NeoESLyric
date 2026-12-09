@@ -92,8 +92,8 @@ html.view-desktop::before,html.view-desktop::after,.view-desktop body::before,.v
 #app.is-desktop{display:block;isolation:isolate;border:0;border-radius:0;box-shadow:none;--normal:var(--desktop-normal,#ffffff);--played:var(--desktop-normal,#ffffff);--active-scale:1;--active-weight:650;}
 .floating-glass{display:none;}
 .is-desktop .mesh-layer,.is-desktop .shade,.is-desktop .album-header,.is-desktop .cover-layer,.is-desktop .cover-blur-layer,.is-desktop .floating-glass,.is-desktop .metadata-pending{display:none!important}
-.is-desktop .viewport{position:absolute;inset:10px 14px 10px;display:flex;align-items:center;justify-content:center;overflow:hidden;mask-image:none!important;}
-.is-desktop .lyrics{width:100%;padding:6px 10px!important;font-size:calc(clamp(22px,4.7vw,64px) * var(--desktop-fit-scale,1));text-align:center;}
+.is-desktop .viewport{position:absolute;inset:4px 10px 4px;display:flex;align-items:center;justify-content:center;overflow:hidden;mask-image:none!important;}
+.is-desktop .lyrics{width:100%;padding:12px 10px!important;font-size:calc(clamp(22px,4.7vw,64px) * var(--desktop-fit-scale,1));text-align:center;}
 .is-desktop .lyric-line{display:none;margin:0;filter:none!important;opacity:1;transform:none;line-height:1.35;transition:none;}
 .is-desktop .lyric-line.active{display:block;--sung:var(--desktop-highlight,#7cf7d4);--pending:var(--desktop-normal,#ffffff);}
 .is-desktop .original{line-height:1.35;}
