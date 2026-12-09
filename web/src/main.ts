@@ -39,6 +39,10 @@ let hostThemeTransition: { from: HostThemeColors; to: HostThemeColors; start: nu
 let hostThemeReceived = false;
 let sourceLabel = '', lyricStatus = '就绪';
 let track = { trackId: '', title: '', artist: '', album: '', quality: '', cover: '', overrides: {} as PronunciationOverrides };
+let searchQueryTrackId = '';
+function defaultSearchQuery(): string {
+  return [track.title, track.artist].filter(Boolean).join(' ');
+}
 let lyricDocument: LyricDocument | null = null;
 let originalSource: LyricSource | undefined;
 let parsedLines: RenderLine[] = [];
@@ -350,14 +354,22 @@ onHostMessage(message => {
   if (message.type === 'window_state') { overlays.update(message); return; }
   if (message.type === 'view_mode' || message.type === 'init') return;
   if (message.type === 'track') {
-    if (String(message.trackId || '') !== track.trackId) {
+    const nextTrackId = String(message.trackId || '');
+    const trackChanged = nextTrackId !== track.trackId;
+    if (trackChanged) {
       const metadataDialog = $('#metadata-dialog') as HTMLDialogElement; if (metadataDialog.open) metadataDialog.close();
       $('#metadata-candidates').replaceChildren(); $('#metadata-status').textContent = '等待检查。';
     }
-    track = { trackId: String(message.trackId || ''), title: String(message.title || ''), artist: String(message.artist || ''), album: String(message.album || ''), quality: String(message.quality || ''), cover: String(message.cover || ''), overrides: (message.overrides || {}) as PronunciationOverrides };
+    track = { trackId: nextTrackId, title: String(message.title || ''), artist: String(message.artist || ''), album: String(message.album || ''), quality: String(message.quality || ''), cover: String(message.cover || ''), overrides: (message.overrides || {}) as PronunciationOverrides };
     ++generation; controls.resetTrack(); lyricDocument = null; originalSource = undefined; parsedLines = []; renderer.setLines([]); $('#track-title').textContent = track.title || '尚未播放';
     $('#track-artist').textContent = getViewMode() === 'fullscreen' ? [track.artist, track.album].filter(Boolean).join(' · ') : track.artist; $('#track-quality').textContent = track.quality;
-    $('#search-query').setAttribute('placeholder', track.title || '歌名或歌手'); lyricStatus = '寻找歌词';
+    const searchInput = $('#search-query') as HTMLInputElement;
+    searchInput.setAttribute('placeholder', track.title || '歌名或歌手');
+    if (trackChanged || searchQueryTrackId !== track.trackId || (!($('#search-dialog') as HTMLDialogElement).open && !searchInput.value.trim())) {
+      searchInput.value = defaultSearchQuery();
+      searchQueryTrackId = track.trackId;
+    }
+    lyricStatus = '寻找歌词';
     $('#candidates').replaceChildren(); $('#candidate-status').textContent = '搜索结果会显示来源、时长与匹配度。';
     setCover(track.cover); updateOffsetBadge(); showEmpty();
   } else if (message.type === 'cover' && belongsToTrack(message, track.trackId)) {
@@ -605,7 +617,11 @@ function openSearch(): void {
   const dialog = $('#search-dialog') as HTMLDialogElement;
   if (!dialog.open) dialog.showModal(); const input = $('#search-query') as HTMLInputElement;
   controls.idle.lock('search', true, performance.now());
-  if (!input.value) input.value = [track.title, track.artist].filter(Boolean).join(' '); input.focus(); input.select();
+  if (searchQueryTrackId !== track.trackId || !input.value.trim()) {
+    input.value = defaultSearchQuery();
+    searchQueryTrackId = track.trackId;
+  }
+  input.focus(); input.select();
 }
 
 $('#search-dialog .close').onclick = () => ($('#search-dialog') as HTMLDialogElement).close();
