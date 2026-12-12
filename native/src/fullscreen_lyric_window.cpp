@@ -9,15 +9,24 @@ static constexpr UINT_PTR fadeTimer=1;
 static HBRUSH fullscreen_background_brush(){static HBRUSH brush=CreateSolidBrush(RGB(view_background_red,view_background_green,view_background_blue));return brush;}
 FullscreenLyricWindow& FullscreenLyricWindow::instance(){static FullscreenLyricWindow value;return value;}
 
+static HMONITOR monitor_for_target(HWND target){
+ if(!IsWindow(target))return MonitorFromPoint({0,0},MONITOR_DEFAULTTOPRIMARY);
+ const HWND root=GetAncestor(target,GA_ROOT);
+ if(IsWindow(root)&&IsIconic(root)){
+  WINDOWPLACEMENT wp{sizeof(wp)};
+  if(GetWindowPlacement(root,&wp))return MonitorFromRect(&wp.rcNormalPosition,MONITOR_DEFAULTTONEAREST);
+ }
+ return MonitorFromWindow(target,MONITOR_DEFAULTTONEAREST);
+}
 void FullscreenLyricWindow::create_hidden(const std::shared_ptr<LyricPanelWindow>& owner){
  if(!owner||owner->fullscreen()||!IsWindow(owner->hwnd())||IsWindow(window_))return;
  static bool registered=[](){WNDCLASSW c{};c.lpfnWndProc=wndproc;c.hInstance=core_api::get_my_instance();c.lpszClassName=L"NeoESLyricFullscreen";c.hCursor=LoadCursor(nullptr,IDC_ARROW);c.hbrBackground=fullscreen_background_brush();return RegisterClassW(&c)!=0;}();
  (void)registered;owner_=owner;ownerHwnd_=owner->hwnd();
  MONITORINFO monitor{sizeof(monitor)};
- if(!GetMonitorInfoW(MonitorFromWindow(ownerHwnd_,MONITOR_DEFAULTTONEAREST),&monitor))throw std::runtime_error("无法确定全屏显示器");
+ if(!GetMonitorInfoW(monitor_for_target(ownerHwnd_),&monitor))throw std::runtime_error("无法确定全屏显示器");
  const auto r=monitor.rcMonitor;
  window_=CreateWindowExW(WS_EX_APPWINDOW,L"NeoESLyricFullscreen",L"NeoESLyric 沉浸全屏",WS_POPUP|WS_CLIPCHILDREN,
-  r.left,r.top,r.right-r.left,r.bottom-r.top,core_api::get_main_window(),nullptr,core_api::get_my_instance(),this);
+  r.left,r.top,r.right-r.left,r.bottom-r.top,nullptr,nullptr,core_api::get_my_instance(),this);
  if(!window_){owner_.reset();ownerHwnd_=nullptr;throw std::runtime_error("创建沉浸全屏窗口失败");}
  // DWM's default popup show transition can briefly expose the bright player
  // behind this ready surface. Scope the opt-out to this HWND; the page still
@@ -59,17 +68,21 @@ void FullscreenLyricWindow::hide(bool restoreFocus){
  if(!IsWindow(window_))return;KillTimer(window_,fadeTimer);fading_=false;
  ShowWindow(window_,SW_HIDE);if(panel_){panel_->resize_host();panel_->send({{"type","view_hidden"}});}
  const auto owner=owner_.lock();const bool validOwner=owner&&IsWindow(ownerHwnd_)&&owner->hwnd()==ownerHwnd_;
+ const HWND ownerRoot=validOwner?GetAncestor(ownerHwnd_,GA_ROOT):nullptr;
+ const bool canRestoreFocus=restoreFocus&&validOwner&&IsWindowVisible(ownerHwnd_)&&(!IsWindow(ownerRoot)||!IsIconic(ownerRoot));
  if(validOwner)owner->update_spectrum_state();
- if(restoreFocus&&validOwner)owner->focus();
- log_event({{"event","fullscreen_hidden"},{"window",(uint64_t)(uintptr_t)window_},{"resident",true},{"restoredFocus",restoreFocus&&validOwner}});
+ if(canRestoreFocus)owner->focus();
+ log_event({{"event","fullscreen_hidden"},{"window",(uint64_t)(uintptr_t)window_},{"resident",true},{"restoredFocus",canRestoreFocus}});
 }
 void FullscreenLyricWindow::close(bool restoreFocus){
  if(closing_)return;closing_=true;
  const auto owner=owner_.lock();const HWND ownerHwnd=ownerHwnd_;const HWND window=window_;if(window)KillTimer(window,fadeTimer);fading_=false;
  if(panel_)panel_->shutdown();panel_.reset();
  if(IsWindow(window))DestroyWindow(window);window_=nullptr;owner_.reset();ownerHwnd_=nullptr;closing_=false;
- if(restoreFocus&&owner&&IsWindow(ownerHwnd)&&owner->hwnd()==ownerHwnd)owner->focus();
- if(window)log_event({{"event","fullscreen_closed"},{"destroyed",true},{"restoredFocus",restoreFocus&&owner&&IsWindow(ownerHwnd)}});
+ const HWND ownerRoot=IsWindow(ownerHwnd)?GetAncestor(ownerHwnd,GA_ROOT):nullptr;
+ const bool canRestoreFocus=restoreFocus&&owner&&IsWindow(ownerHwnd)&&owner->hwnd()==ownerHwnd&&IsWindowVisible(ownerHwnd)&&(!IsWindow(ownerRoot)||!IsIconic(ownerRoot));
+ if(canRestoreFocus)owner->focus();
+ if(window)log_event({{"event","fullscreen_closed"},{"destroyed",true},{"restoredFocus",canRestoreFocus}});
 }
 void FullscreenLyricWindow::owner_destroyed(HWND hwnd){if(hwnd&&hwnd==ownerHwnd_){if(IsWindowVisible(window_))hide(false);owner_.reset();ownerHwnd_=nullptr;}}
 void FullscreenLyricWindow::resize(){
@@ -77,7 +90,7 @@ void FullscreenLyricWindow::resize(){
 }
 void FullscreenLyricWindow::fit_monitor(){
  if(!IsWindow(window_))return;MONITORINFO monitor{sizeof(monitor)};
- if(GetMonitorInfoW(MonitorFromWindow(IsWindow(ownerHwnd_)?ownerHwnd_:window_,MONITOR_DEFAULTTONEAREST),&monitor)){
+ if(GetMonitorInfoW(monitor_for_target(IsWindow(ownerHwnd_)?ownerHwnd_:window_),&monitor)){
   const auto r=monitor.rcMonitor;SetWindowPos(window_,nullptr,r.left,r.top,r.right-r.left,r.bottom-r.top,SWP_NOZORDER|SWP_NOACTIVATE);
  }resize();
 }

@@ -75,7 +75,7 @@
 .is-fullscreen .player-controls{margin-top:2px}.is-fullscreen .transport{gap:34px;margin:16px 0 20px}.is-fullscreen .transport button{width:44px;height:44px}.is-fullscreen .transport #playback-toggle{width:58px;height:58px}.is-fullscreen .play-glyph{font-size:33px}.is-fullscreen .pause-glyph{font-size:38px}.is-fullscreen .transport svg{width:28px;height:28px}.is-fullscreen .volume-control{gap:15px}.is-fullscreen .volume-control output{font-size:10px}.is-fullscreen .playback-time{font-size:11px}
 .is-fullscreen .viewport{grid-column:2;grid-row:1;align-self:stretch;width:100%;height:100vh;height:100dvh;min-width:0;mask-image:linear-gradient(transparent,#000 14%,#000 83%,transparent)}
 .is-fullscreen.no-fade .viewport{mask-image:none}.is-fullscreen .lyrics{font-size:clamp(30px,3.15vw,66px);padding:var(--fullscreen-anchor,50vh) var(--panel-padding) calc(100vh - var(--fullscreen-anchor,50vh) + 10vh);text-align:left}
-.is-fullscreen .lyric-line{text-align:left;transform-origin:left center}.is-fullscreen .translation{font-size:.4em;line-height:1.8;letter-spacing:.015em}.is-fullscreen .cluster rt{font-size:calc(var(--ruby-size) * .92)}
+.is-fullscreen .lyric-line{text-align:left;transform-origin:left center;cursor:pointer}.is-fullscreen .translation{font-size:.4em;line-height:1.8;letter-spacing:.015em}.is-fullscreen .cluster rt{font-size:calc(var(--ruby-size) * .92)}
 .is-fullscreen .album-placeholder{font-size:min(12vw,120px)}.is-fullscreen.controls-idle .player-controls,.is-fullscreen.controls-idle .fullscreen-exit{opacity:0;pointer-events:none}.is-fullscreen.controls-idle{cursor:none}.is-fullscreen.controls-idle .lyric-line{cursor:none}
 /* Accented glyph cores stay opaque immediately when a row becomes current. */
 .lyric-line.active{transition:transform .5s cubic-bezier(.2,.65,.2,1),filter .4s}
@@ -197,6 +197,8 @@ body{background:#0d1117}
 #app:not(.is-desktop):not(.host-theme) .translation{color:color-mix(in srgb,var(--fullscreen-translation,#d1dbe5) 72%,#8a95a6)}
 #app:not(.is-desktop):not(.host-theme) .active .translation{color:var(--fullscreen-translation,#d1dbe5)}
 #app.is-fullscreen .lyrics{padding-inline:var(--panel-padding)}
+.is-fullscreen .lyric-line{margin:0 0 var(--sentence-gap);max-width:calc((100% - 8px) / max(1,var(--active-scale,1.055)))}
+#app:not(.is-desktop):not(.is-floating):not(.is-fullscreen) .lyric-line{max-width:calc((100% - 6px) / max(1,var(--active-scale,1.055)))}
 .lyric-line{filter:blur(1.8px)}
 
 /* Font selection opens a complete host-enumerated list independently of the current family. */

@@ -215,7 +215,7 @@ static bool webview_text_control_focused(HWND focus){
   if(panel->hwnd()==focus||IsChild(panel->hwnd(),focus))return true;
  return false;
 }
-static std::shared_ptr<LyricPanelWindow> panel_for_foreground(HWND focus){
+static std::shared_ptr<LyricPanelWindow> panel_for_foreground(HWND focus,bool allowHidden=false){
  const HWND foreground=GetForegroundWindow();const HWND root=IsWindow(foreground)?GetAncestor(foreground,GA_ROOT):nullptr;
  std::shared_ptr<LyricPanelWindow> mainPanel;
  for(auto& weak:panels)if(auto panel=weak.lock();panel&&panel->view_mode()=="panel"&&IsWindow(panel->hwnd())&&IsWindowVisible(panel->hwnd())){
@@ -224,11 +224,18 @@ static std::shared_ptr<LyricPanelWindow> panel_for_foreground(HWND focus){
   if(panelRoot==root)return panel;
   if(!mainPanel&&panelRoot==core_api::get_main_window())mainPanel=panel;
  }
- return mainPanel;
+ if(mainPanel||!allowHidden)return mainPanel;
+ std::shared_ptr<LyricPanelWindow> hiddenPanel;
+ for(auto& weak:panels)if(auto panel=weak.lock();panel&&panel->view_mode()=="panel"&&IsWindow(panel->hwnd())){
+  const HWND panelRoot=GetAncestor(panel->hwnd(),GA_ROOT);
+  if(panelRoot==core_api::get_main_window())return panel;
+  if(!hiddenPanel)hiddenPanel=panel;
+ }
+ return hiddenPanel;
 }
 std::shared_ptr<LyricPanelWindow> panel_for_menu_command(){
  HWND focus=GetFocus();if(!focus)focus=GetForegroundWindow();
- return panel_for_foreground(focus);
+ return panel_for_foreground(focus,true);
 }
 static bool player_is_foreground(){
  DWORD pid=0;GetWindowThreadProcessId(GetForegroundWindow(),&pid);

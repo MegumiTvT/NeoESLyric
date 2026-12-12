@@ -144,7 +144,7 @@ function applyViewMode(): void {
   else if (wasSettingsWindow) { $('#settings').hidden = true; $('#drawer-scrim').hidden = true; controls.idle.lock('settings', false, performance.now()); }
   $('#playback-controls').hidden = overlay || (!fullscreen && !settings.compactControls); $('#fullscreen-exit').hidden = !fullscreen;
   $('#track-artist').textContent = fullscreen ? [track.artist, track.album].filter(Boolean).join(' · ') : track.artist;
-  renderer.setDesktop(mode === 'desktop'); renderer.setAnchorRatio(fullscreen ? settings.fullscreenAnchorY / 100 : .43); overlays.setMode(mode);
+  renderer.setDesktop(mode === 'desktop'); renderer.setFullscreen(fullscreen); renderer.setAnchorRatio(fullscreen ? settings.fullscreenAnchorY / 100 : .43); overlays.setMode(mode);
   updateSpectrumVisibility();
   if (fullscreen && !wasFullscreen) controls.idle.activity(performance.now());
 }

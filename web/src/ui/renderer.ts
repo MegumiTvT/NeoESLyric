@@ -47,6 +47,10 @@ export class LyricRenderer {
   private anchorRatio = .43;
   scrollEffect: 'cubic' | 'spring' = 'cubic';
   private desktop = false;
+  private fullscreen = false;
+  setFullscreen(value: boolean): void {
+    this.fullscreen = value;
+  }
   setDesktop(value: boolean): void {
     if (this.desktop === value) return;
     this.desktop = value; this.activeIndex = -2; this.layoutDirty = true; this.desktopFitDirty = true; this.viewport.scrollTop = 0;
@@ -85,9 +89,16 @@ export class LyricRenderer {
     viewport.addEventListener('wheel', () => { this.followUntil = performance.now() + 4500; }, { passive: true });
     viewport.addEventListener('pointerdown', event => { if (event.button === 0) this.followUntil = performance.now() + 4500; });
     viewport.addEventListener('scroll', () => { if (performance.now() < this.followUntil) this.currentY = viewport.scrollTop; }, { passive: true });
-    content.addEventListener('dblclick', e => {
+    content.addEventListener('click', e => {
+      if (!this.fullscreen || this.unsynced || e.button !== 0) return;
+      if (window.getSelection()?.toString()) return;
       const row = (e.target as Element).closest<HTMLElement>('[data-line]');
-      if (row && !this.unsynced) onSeek(Number(row.dataset.start));
+      if (row) { this.followUntil = 0; onSeek(Number(row.dataset.start)); }
+    });
+    content.addEventListener('dblclick', e => {
+      if (this.fullscreen) return;
+      const row = (e.target as Element).closest<HTMLElement>('[data-line]');
+      if (row && !this.unsynced) { this.followUntil = 0; onSeek(Number(row.dataset.start)); }
     });
   }
   setLines(lines: RenderLine[], unsynced = false, positionMs = 0): void {
